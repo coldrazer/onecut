@@ -32,7 +32,7 @@
     "@devvit/start": "0.15.4",
     "@devvit/web": "0.15.4",
     "@hono/node-server": "2.1.6",
-    "devvit": "0.15.4",
+    "devvit": "1.0.0",
     "hono": "4.13.17",
     "react": "19.3.1",
     "react-dom": "19.3.1",
