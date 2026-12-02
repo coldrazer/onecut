@@ -1,0 +1,207 @@
+/* Only for the local preview page; not part of the Reddit app. */
+
+body {
+  background: #0a1611;
+}
+
+.preview-shell {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  height: 100%;
+}
+
+.preview-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  overflow-y: auto;
+  border-right: 1px solid rgba(232, 243, 236, 0.12);
+  background: #0d1c15;
+  font-size: 14px;
+}
+.preview-title {
+  display: grid;
+  gap: 4px;
+}
+.preview-title span {
+  color: var(--chalk-2);
+}
+.preview-field {
+  display: grid;
+  gap: 6px;
+  color: var(--chalk-2);
+}
+.preview-field select {
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid rgba(232, 243, 236, 0.3);
+  border-radius: 8px;
+  background: #132a20;
+  color: var(--chalk);
+  font: inherit;
+}
+.preview-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #132a20;
+}
+.preview-seg button,
+.preview-actions button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--chalk);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+.preview-seg button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.preview-actions {
+  display: grid;
+  gap: 6px;
+}
+.preview-actions button {
+  border: 1px solid rgba(232, 243, 236, 0.25);
+  text-align: left;
+  padding: 0 12px;
+}
+.preview-actions button:hover,
+.preview-seg button:hover {
+  background: rgba(232, 243, 236, 0.08);
+}
+.preview-log h2 {
+  margin-bottom: 6px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--chalk-2);
+}
+.preview-log p {
+  color: var(--chalk-2);
+}
+.preview-log ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.preview-log li {
+  padding: 8px;
+  border-radius: 8px;
+  background: #132a20;
+}
+.preview-log pre {
+  margin: 4px 0 0;
+  font: 12px/1.45 var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.preview-kind {
+  font: 500 11px var(--font-mono);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.preview-stage {
+  position: relative;
+  overflow: auto;
+}
+.preview-post {
+  width: min(640px, calc(100% - 32px));
+  margin: 32px auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0f1a15;
+  box-shadow: 0 0 0 1px rgba(232, 243, 236, 0.1);
+}
+.preview-post-meta {
+  padding: 12px 14px;
+  color: var(--chalk-2);
+  font-size: 14px;
+}
+.preview-post-frame {
+  height: 512px;
+  background: var(--mat);
+}
+.preview-game-frame {
+  position: relative;
+  height: 100%;
+}
+.preview-unused {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(232, 243, 236, 0.15);
+  color: var(--chalk);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.preview-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  max-width: min(90vw, 420px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  font-weight: 600;
+  transform: translateX(-50%);
+  animation: rise 0.2s ease-out;
+}
+
+@media (max-width: 760px) {
+  .preview-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: auto;
+    min-height: 100%;
+  }
+  .preview-bar {
+    border-right: 0;
+    border-bottom: 1px solid rgba(232, 243, 236, 0.12);
+  }
+  .preview-log {
+    display: none;
+  }
+  .preview-game-frame {
+    height: 100svh;
+  }
+}
+
+/* The preview's own chrome stays dark; the game frame follows the player's light/dark setting. */
+.preview-bar,
+.preview-post-meta {
+  --chalk: #e8f3ec;
+  --chalk-2: #a8c4b5;
+  color: var(--chalk);
+}
+.preview-game-frame {
+  background: radial-gradient(140% 90% at 50% -10%, var(--desk-hi) 0%, var(--desk) 62%);
+  color: var(--chalk);
+}
+.preview-game-frame:has([data-palette='high-contrast']) {
+  background: radial-gradient(140% 90% at 50% -10%, #121a17 0%, #080b0a 62%);
+  color: #ffffff;
+}
+.preview-post-frame:has([data-palette='high-contrast']) {
+  background: #0d1512;
+  color: #ffffff;
+}

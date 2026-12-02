@@ -1,0 +1,85 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "onecut-daily",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "splash.html",
+        "height": "tall",
+        "styles": {
+          "backgroundColor": "#1f5a43ff",
+          "backgroundColorDark": "#1f5a43ff"
+        }
+      },
+      "game": {
+        "entry": "game.html",
+        "styles": {
+          "backgroundColor": "#1f5a43ff",
+          "backgroundColorDark": "#1f5a43ff"
+        }
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user"
+    },
+    "realtime": true
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Post today's One Cut",
+        "description": "Creates today's puzzle post if it isn't up yet",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-today"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-puzzle": {
+        "endpoint": "/internal/scheduler/daily-puzzle",
+        "cron": "0 0 * * *"
+      }
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "autoPost": {
+        "type": "boolean",
+        "label": "Post a new puzzle every day at 00:00 UTC",
+        "defaultValue": true
+      },
+      "streakFlair": {
+        "type": "boolean",
+        "label": "Give players streak flair",
+        "helpText": "✂️ Sharp at 3 days in a row, 🗡️ Surgeon at 7, ⚔️ Laser at 30, plus 👑 for each day's sharpest cut.",
+        "defaultValue": true
+      },
+      "resultsComment": {
+        "type": "boolean",
+        "label": "Comment each finished day's results on its post",
+        "defaultValue": true
+      }
+    }
+  },
+  "marketingAssets": {
+    "icon": "assets/icon.png"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  }
+}

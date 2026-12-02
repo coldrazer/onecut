@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/preview",
+    "tsBuildInfoFile": "../dist/types/preview/tsconfig.tsbuildinfo",
+    "exactOptionalPropertyTypes": false,
+    "rootDir": "..",
+    "paths": {
+      "@devvit/web/server": ["../src/preview/devvitServer.ts"],
+      "@devvit/web/client": ["../src/preview/devvitClient.ts"]
+    }
+  },
+  "include": ["../src/preview/**/*", "../src/client/**/*", "../src/server/**/*.ts", "../src/shared/**/*.ts"],
+  "exclude": ["../src/**/*.test.ts", "../src/server/index.ts"]
+}

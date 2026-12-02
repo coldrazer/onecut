@@ -1,0 +1,54 @@
+# Push a tag like v0.3.0 to run every check and upload a new version to Reddit.
+#
+# Uploading makes a new private version for playtesting; it does NOT publish
+# the app. Publishing stays a manual step in the Devvit developer portal.
+#
+# Setup, once: run `npx devvit login` on your machine, then add the contents of
+# ~/.devvit/token as a repository secret named DEVVIT_AUTH_TOKEN
+# (Settings → Secrets and variables → Actions). Never commit that file.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 24.18.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-fund
+      - name: All checks
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run check:all
+      - name: Check the Reddit token is set
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+        run: |
+          if [ -z "$DEVVIT_AUTH_TOKEN" ]; then
+            echo "::error::Add the DEVVIT_AUTH_TOKEN secret first (see the comment at the top of this file)."
+            exit 1
+          fi
+      - name: Upload to Reddit
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+        run: npx devvit upload --bump patch --just-do-it

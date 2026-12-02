@@ -1,0 +1,62 @@
+{
+  "private": true,
+  "name": "onecut-daily",
+  "version": "0.0.0",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "npm run type-check && npm run lint && npm test && npm run build",
+    "check:all": "npm run check && npm run preview:build && npm run e2e",
+    "deploy": "npm run check:all && devvit upload",
+    "dev": "devvit playtest",
+    "e2e": "tsx scripts/e2e.ts",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"scripts/**/*.ts\" --max-warnings 0",
+    "login": "devvit login",
+    "logs": "devvit logs",
+    "prettier": "prettier --write .",
+    "preview": "vite build -c vite.preview.config.ts && vite preview -c vite.preview.config.ts",
+    "preview:build": "vite build -c vite.preview.config.ts",
+    "release": "npm run check:all && devvit upload --bump patch",
+    "shapes": "tsx scripts/preview-shapes.ts",
+    "simulate": "tsx scripts/simulate-day.ts",
+    "test": "vitest run",
+    "test:types": "tsc --build",
+    "test:unit": "vitest run",
+    "type-check": "tsc --build"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "@devvit/start": "0.15.4",
+    "@devvit/web": "0.15.4",
+    "@hono/node-server": "2.1.6",
+    "devvit": "0.15.4",
+    "hono": "4.13.17",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^24.13.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "eslint": "10.14.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "eslint-plugin-react-refresh": "0.5.7",
+    "fast-check": "^4.11.0",
+    "globals": "17.14.0",
+    "playwright-core": "^1.65.1",
+    "prettier": "3.9.10",
+    "tsx": "^4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
+    "vite": "8.3.7",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^4.1.12"
+  },
+  "description": "One Cut: a daily geometry puzzle for Reddit. One straight cut, two equal pieces."
+}
