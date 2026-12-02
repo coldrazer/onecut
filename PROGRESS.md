@@ -1,21 +1,21 @@
 # Progress
 
-_Last updated: Mon 30 Nov 2026. Hackathon deadline: **Tue 8 Dec 2026, 6:00 PM PST**._
+_Last updated: Tue 1 Dec 2026. Hackathon deadline: **Tue 8 Dec 2026, 6:00 PM PST**._
 
 ## Where things stand
 
 | Blueprint phase | Status |
 |---|---|
-| 1 · Foundation & core build | ✅ Done, plus 27 production add-ons (below). |
+| 1 · Foundation & core build | ✅ Done, plus 37 production add-ons (below). |
 | 2 · Debug & self-heal | ✅ Edge cases covered by tests; missing daily posts and missing scores heal themselves. |
-| 3 · UI/UX | ✅ Done for the preview: tabs, dark and light themes, nudge pad, keyboard play, five languages, phone and desktop. Still needs a look inside the real Reddit apps. |
+| 3 · UI/UX | ✅ Done for the preview: tabs, dark/light themes, high-contrast/colorblind palettes, tutorial, sandbox, nudge pad, keyboard play, five languages, phone and desktop. Still needs a look inside the real Reddit apps. |
 | 4 · Completeness audit | ✅ No mocks or placeholders in app code. All Reddit calls are real Devvit APIs, covered by route tests with a mocked Reddit. |
 | 5 · Data integrity | ✅ Atomic claims, transactional aggregates, puzzles locked at posting, bounded reads, retention, documented keys. |
 | 6 · Security & abuse | ✅ Server-side scoring and rule checks, server-side moderator checks, Zod validation, rate limits, anti-cheat flags, account-age bar for the podium, no secrets in the repo. |
-| 7 · Tests & observability | ✅ 133 unit, property and route tests, a Chrome end-to-end test, structured logs, an error log in the Mod tab, modmail on repeated failures. |
+| 7 · Tests & observability | ✅ 164 unit, property and route tests, a Chrome end-to-end test, structured logs, an error log in the Mod tab, modmail on repeated failures. |
 | 8 · Launch gate | ⏳ Needs your Reddit account: upload, playtest, demo subreddit, submission. |
 
-## Add-ons built (#3–#29)
+## Add-ons built (#3–#39)
 
 | # | Add-on | Where |
 |---|---|---|
@@ -46,6 +46,25 @@ _Last updated: Mon 30 Nov 2026. Hackathon deadline: **Tue 8 Dec 2026, 6:00 PM PS
 | 27 | Privacy: hide your name, delete everything | `core/privacy.ts`, [PRIVACY.md](PRIVACY.md) |
 | 28 | CI and tagged releases on GitHub, `npm run release` locally | `.github/workflows/` |
 | 29 | Spanish, French, German, Brazilian Portuguese | `client/lib/i18n.ts` |
+| 30 | 10-second interactive warm-up tutorial modal & first-visit banner | `client/ui/TutorialModal.tsx`, `views/TodayView.tsx` |
+| 31 | Classic, High-contrast, and Colorblind-friendly palettes + Precision HUD (live angle & midpoint) | `client/lib/prefs.ts`, `board/draw.ts`, `ui/NudgePad.tsx` |
+| 32 | Post-cut Practice Sandbox (re-cut today's paper unranked after reveal) | `views/TodayView.tsx` |
+| 33 | 2× PNG result share card export with spoiler-free toggle | `client/lib/shareCard.ts`, `views/TodayView.tsx` |
+| 34 | Streak urgency banner, automatic blade-save copy, and 7-day blade progress meter | `views/TodayView.tsx`, `views/StatsView.tsx`, `SplashApp.tsx` |
+| 35 | Practice tab weekday rule filter chips and live session counter | `views/ArchiveView.tsx` |
+| 36 | Community shape voting queue sorted by upvotes | `views/ShapesView.tsx`, `core/community.ts` |
+| 37 | Friend challenge spoiler-gated group leaderboard + persistent H2H rival tallies | `core/cuts.ts`, `views/TodayView.tsx` |
+| 38 | Enhanced inline splash card (live par at ≥ 3 cuts, top-% pill, streak urgency, countdown) | `SplashApp.tsx`, `core/cuts.ts` |
+| 39 | Mod funnel metrics (14d), per-rule difficulty averages, and one-click recovery actions | `views/ModView.tsx`, `core/admin.ts`, `routes/mod.ts` |
+
+## Audit follow-up (1 Dec)
+
+Fixed 42 verified audit findings across shared geometry/math, server concurrency/privacy, client UI/a11y, and tooling/E2E after adding #30–#39:
+
+- **Concurrency & atomicity:** Wrapped claim settle/release, shape voting/review, challenge rival updates, and mod shape swaps in `WATCH`/`MULTI`/`EXEC` retries; isolated `ensurePostForDay` lock handling; guarded `sweepFlair` with a sweep lock; tightened cron skew to `5 s`.
+- **Privacy & anti-cheat:** Scrubbed deleted users from challenge entries, joined challenges, opponent rivals, and pending shape votes; suppressed shape credits for hidden authors; kept deleted/hidden users anonymous; locked unplayed past days as practiced when viewing challenge entries; preserved `confirmedFlags` checks in `weeklyRecap`; gated live `par` at `>= 3` cuts; rate-limited `/api/mod/*` and `/api/shapes/pending`.
+- **UI, canvas & CLI:** Fixed high-contrast styling in system light mode, colorblind heatmap luminance, PNG card bundled font loading & `try/catch` handling, NudgePad angle/midpoint math, pluralization across all 5 locales, thin-polygon `placeHoles` fallback, and Chrome auto-detection + DOM-attach wait in `scripts/e2e.ts`.
+- **Regression tests:** Added unit and route tests covering the fixes above (`164` total passing tests, golden 40-day puzzle snapshot unchanged).
 
 ## Audit follow-up (30 Nov)
 
@@ -86,7 +105,7 @@ Also found while checking: the simulator didn't know the pin or three-slice rule
 
 ## Verified here
 
-- `npm run check`: types, lint (0 warnings), 133 tests, production build. All pass.
+- `npm run check`: types, lint (0 warnings), 164 tests, production build. All pass.
 - `npm run simulate` for puzzles #9–#15 (all seven rules): counts, ranks and heatmap agree.
 - `npm run e2e`: plays today's puzzle with the keyboard and opens every tab in Chrome at 390 px and 1280 px, no page errors.
 - Played by hand in headless Chrome: pin rule by drag and nudge, reveal, podium replay, all tabs, dark phone, light desktop, Spanish practice on a Three slices puzzle.
@@ -108,5 +127,5 @@ Also found while checking: the simulator didn't know the pin or three-slice rule
 3. Open the post in the Reddit iOS and Android apps and on desktop; walk the list above.
 4. Lower "League: minimum players" in the Mod tab for the demo if fewer than 5 people play.
 5. Ask 5–10 people to play the demo post so the heatmap, podium and par are real.
-6. Optional: push the repo to GitHub, add the `DEVVIT_AUTH_TOKEN` secret, and tag `v0.2.0` to test the release workflow.
+6. Add the `DEVVIT_AUTH_TOKEN` secret on GitHub and tag `v0.2.0` if using the release workflow.
 7. Submit: developers.reddit.com app link, demo post link, a 60-second video.
